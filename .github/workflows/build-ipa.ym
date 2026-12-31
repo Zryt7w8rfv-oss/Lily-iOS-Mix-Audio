@@ -5,17 +5,22 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Extract source
-        run: |
-          mkdir source
-          unzip -q Lily-ios-mix-audio-source.zip -d source
-          find source -name '*.xcodeproj' -maxdepth 4
+        run: unzip -q Lily-ios-mix-audio-source.zip -d source
 
-      - name: Build
+      - name: Build IPA
         run: |
           cd source/Lily-ios-main
-          xcodebuild -list -project Lily.xcodeproj
+          env -u CI zsh scripts/build-ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lily-IPA
+          path: source/Lily-ios-main/build/Lily.ipa
+          if-no-files-found: error

@@ -1,53 +1,54 @@
 name: Build Lily IPA
 
 on:
-workflow_dispatch:
-push:
-branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
-build:
-runs-on: macos-latest
-steps:
-  - name: Checkout source
-    uses: actions/checkout@v4
+  build:
+    runs-on: macos-latest
 
-  - name: Check build environment
-    run: |
-      echo "===== macOS VERSION ====="
-      sw_vers
-      echo "===== XCODE VERSION ====="
-      xcodebuild -version
-      echo "===== CURRENT DIRECTORY ====="
-      pwd
-      echo "===== SOURCE ZIP ====="
-      ls -lh Lily-ios-mix-audio-source.zip
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-  - name: Extract source
-    run: |
-      mkdir -p source
-      unzip -q Lily-ios-mix-audio-source.zip -d source
-      echo "===== EXTRACTED FILES ====="
-      ls -la source
-      echo "===== FIND BUILD SCRIPT ====="
-      find source -name build-ipa.sh
+      - name: Check build environment
+        run: |
+          echo "===== macOS VERSION ====="
+          sw_vers
+          echo "===== XCODE VERSION ====="
+          xcodebuild -version
+          echo "===== CURRENT DIRECTORY ====="
+          pwd
+          echo "===== SOURCE ZIP ====="
+          ls -lh Lily-ios-mix-audio-source.zip
 
-  - name: Build IPA
-    run: |
-      cd source/Lily-ios-main
-      echo "===== BUILD SCRIPT ====="
-      ls -l scripts/build-ipa.sh
-      env -u CI zsh scripts/build-ipa.sh
+      - name: Extract source
+        run: |
+          mkdir -p source
+          unzip -q Lily-ios-mix-audio-source.zip -d source
+          echo "===== EXTRACTED FILES ====="
+          ls -la source
+          echo "===== FIND BUILD SCRIPT ====="
+          find source -name build-ipa.sh
 
-  - name: Find IPA
-    run: |
-      echo "===== IPA FILES ====="
-      find source -name "*.ipa"
-      test -f source/Lily-ios-main/build/Lily.ipa
+      - name: Build IPA
+        run: |
+          cd source/Lily-ios-main
+          echo "===== BUILD SCRIPT ====="
+          ls -l scripts/build-ipa.sh
+          env -u CI zsh scripts/build-ipa.sh
 
-  - name: Upload IPA
-    uses: actions/upload-artifact@v4
-    with:
-      name: Lily-IPA
-      path: source/Lily-ios-main/build/Lily.ipa
-      if-no-files-found: error
+      - name: Find IPA
+        run: |
+          echo "===== IPA FILES ====="
+          find source -name "*.ipa"
+          test -f source/Lily-ios-main/build/Lily.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lily-IPA
+          path: source/Lily-ios-main/build/Lily.ipa
+          if-no-files-found: error
